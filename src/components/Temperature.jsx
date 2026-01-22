@@ -3,50 +3,53 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import "../components/styles.css";
 
-import rainSound from "../assets/rain.mp3";
-import snowSound from "../assets/snow.mp3";
-import clearSound from "../assets/clear.mp3";
-
 const Temperature = () => {
     const [city, setCity] = useState("");
     const [temp, setTemp] = useState(null);
-    const [bgClass, setBgClass] = useState("");
-    const [overlay, setOverlay] = useState("");
-    const [sound, setSound] = useState(null);
+    const [bgClass, setBgClass] = useState("bg-default");
 
-    const playSound = (src) => {
-        if (sound) sound.pause();
-        const audio = new Audio(src);
-        audio.loop = true;
-        audio.volume = 0.4;
-        audio.play();
-        setSound(audio);
+    const decideBackground = (longitude, timezone) => {
+        const localHour = Number(
+            new Date().toLocaleString("en-US", {
+                timeZone: timezone,
+                hour: "numeric",
+                hour12: false
+            })
+        );
+
+        if (longitude >= 0 && localHour >= 6 && localHour < 18) {
+            setBgClass("bg-east-day");
+        } else if (longitude >= 0) {
+            setBgClass("bg-east-night");
+        } else if (localHour >= 6 && localHour < 18) {
+            setBgClass("bg-west-day");
+        } else {
+            setBgClass("bg-west-night");
+        }
     };
 
-    const setBackgroundByTime = (lon, timezone) => {
-        const localHour = new Date().toLocaleString("en-US", {
-            timeZone: timezone,
-            hour: "numeric",
-            hour12: false
-        });
+    const getWeather = async () => {
+        if (!city.trim()) {
+            alert("Please enter a city name");
+            return;
+        }
 
-        if (lon > 0 && localHour < 12) setBgClass("east-morning");
-        else if (lon > 0) setBgClass("east-evening");
-        else if (localHour < 12) setBgClass("west-morning");
-        else setBgClass("west-evening");
-    };
+        try {
+            // 1️⃣ Get latitude & longitude
+            const geoRes = await axios.get(
+                "https://geocoding-api.open-meteo.com/v1/search",
+                { params: { name: city, count: 1 } }
+            );
 
-    const getWeather = () => {
-        if (!city) return;
+            if (!geoRes.data.results) {
+                alert("City not found");
+                return;
+            }
 
-        axios.get(
-            "https://geocoding-api.open-meteo.com/v1/search",
-            { params: { name: city, count: 1 } }
-        )
-        .then(res => {
-            const { latitude, longitude } = res.data.results[0];
+            const { latitude, longitude } = geoRes.data.results[0];
 
-            return axios.get(
+            // 2️⃣ Get weather
+            const weatherRes = await axios.get(
                 "https://api.open-meteo.com/v1/forecast",
                 {
                     params: {
@@ -56,59 +59,45 @@ const Temperature = () => {
                         timezone: "auto"
                     }
                 }
-            ).then(weatherRes => {
-                const data = weatherRes.data;
-                setTemp(data.current_weather.temperature);
-                setBackgroundByTime(longitude, data.timezone);
+            );
 
-                const code = data.current_weather.weathercode;
+            setTemp(weatherRes.data.current_weather.temperature);
 
-                if (code >= 70) {
-                    setOverlay("snow");
-                    playSound(snowSound);
-                } else if (code >= 60) {
-                    setOverlay("rain");
-                    playSound(rainSound);
-                } else {
-                    setOverlay("");
-                    playSound(clearSound);
-                }
-            });
-        })
-        .catch(err => console.error(err));
+            // 3️⃣ CHANGE BACKGROUND HERE (THIS WAS THE ISSUE)
+            decideBackground(longitude, weatherRes.data.timezone);
+
+        } catch (error) {
+            console.error(error);
+            alert("Error fetching data");
+        }
     };
 
     return (
         <div className={`weather-app ${bgClass}`}>
-            {overlay && <div className={overlay}></div>}
-
-            {/* 🏙️ City skyline */}
-            <div className="skyline"></div>
-
-            <div className="content">
-                <div className="head">
+            <div className="container">
+                <div className="nav">
                     <Link to="/">Main Page</Link>
                     <Link to="/temperature">Weather Page</Link>
                 </div>
 
-                <h2>🌍 Smart Atmos Weather</h2>
+                <h1>🌍 Colourful Weather App</h1>
 
                 <input
                     type="text"
                     placeholder="Enter city name"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="search-box"
+                    className="input"
                 />
 
-                <br /><br />
-
                 <button onClick={getWeather} className="btn">
-                    Get Weather
+                    Get Temperature
                 </button>
 
                 {temp !== null && (
-                    <h1 className="temp">{temp} °C</h1>
+                    <h2 className="temp">
+                        🌡 {temp} °C in {city}
+                    </h2>
                 )}
             </div>
         </div>

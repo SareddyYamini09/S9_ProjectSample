@@ -1,86 +1,70 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 .weather-app {
     min-height: 100vh;
-    position: relative;
-    overflow: hidden;
-    transition: 0.8s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 0.8s ease;
 }
 
-/* 🌍 Longitude + Time backgrounds */
-.east-morning {
-    background: linear-gradient(#ffefba, #ffffff);
+/* DEFAULT */
+.bg-default {
+    background: linear-gradient(to right, #dff9fb, #c7ecee);
 }
 
-.east-evening {
-    background: linear-gradient(#f857a6, #ff5858);
+/* 🌅 EAST + DAY */
+.bg-east-day {
+    background: linear-gradient(to right, #fceabb, #f8b500);
 }
 
-.west-morning {
-    background: linear-gradient(#43cea2, #185a9d);
+/* 🌇 EAST + NIGHT */
+.bg-east-night {
+    background: linear-gradient(to right, #ff758c, #ff7eb3);
 }
 
-.west-evening {
-    background: linear-gradient(#141e30, #243b55);
+/* 🌄 WEST + DAY */
+.bg-west-day {
+    background: linear-gradient(to right, #43cea2, #185a9d);
 }
 
-.content {
-    position: relative;
-    z-index: 2;
+/* 🌌 WEST + NIGHT */
+.bg-west-night {
+    background: linear-gradient(to right, #141e30, #243b55);
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.85);
+    padding: 30px;
+    border-radius: 15px;
     text-align: center;
-    padding: 20px;
-}
-
-/* 🌧️ Rain */
-.rain::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: repeating-linear-gradient(
-        transparent,
-        transparent 10px,
-        rgba(255,255,255,0.4) 11px
-    );
-    animation: rain 0.4s linear infinite;
-    z-index: 1;
-}
-
-/* ❄️ Snow */
-.snow::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(white 1px, transparent 1px);
-    background-size: 20px 20px;
-    animation: snow 5s linear infinite;
-    z-index: 1;
-}
-
-@keyframes rain {
-    to { background-position: 0 100px; }
-}
-
-@keyframes snow {
-    to { background-position: 0 200px; }
-}
-
-/* 🏙️ Skyline */
-.skyline {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: 160px;
-    background: url("/skyline.svg") repeat-x bottom;
-    z-index: 1;
-}
-
-/* UI */
-.search-box {
     width: 90%;
-    max-width: 350px;
-    height: 50px;
+    max-width: 420px;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.nav a {
+    text-decoration: none;
+    font-weight: bold;
+    color: #333;
+}
+
+.input {
+    width: 100%;
+    padding: 12px;
     font-size: 18px;
-    border-radius: 10px;
-    border: none;
-    padding: 10px;
+    margin: 15px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
 }
 
 .btn {
@@ -88,10 +72,16 @@
     font-size: 18px;
     border-radius: 25px;
     border: none;
+    background: #3498db;
+    color: white;
     cursor: pointer;
 }
 
+.btn:hover {
+    background: #2980b9;
+}
+
 .temp {
-    font-size: 60px;
     margin-top: 20px;
+    font-size: 28px;
 }
